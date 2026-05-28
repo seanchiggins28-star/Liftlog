@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Lift Log</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #0d0d14;
+    color: #f0f0f0;
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  #app {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 26px 18px 60px;
+  }
+
+  .bebas { font-family: 'Bebas Neue', sans-serif; letter-spacing: 1px; }
+
+  input[type=number] { -moz-appearance: textfield; appearance: textfield; }
+  input[type=number]::-webkit-inner-spin-button,
+  input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+  .input-field {
+    width: 100%; padding: 9px 8px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.11);
+    border-radius: 8px; color: #f0f0f0;
+    font-size: 15px; text-align: center; outline: none;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .input-field:focus { border-color: rgba(99,102,241,0.5); }
+
+  .input-text {
+    width: 100%; padding: 9px 12px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.11);
+    border-radius: 8px; color: #f0f0f0;
+    font-size: 14px; outline: none;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .input-text:focus { border-color: rgba(99,102,241,0.5); }
+  .input-text::placeholder { color: #444; }
+
+  .btn-ghost {
+    background: none; border: none; color: #777; cursor: pointer;
+    display: flex; align-items: center; gap: 4px;
+    font-size: 13px; font-family: 'DM Sans', sans-serif; padding: 4px 0;
+  }
+
+  .btn-primary {
+    width: 100%; padding: 14px;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    border: none; border-radius: 12px; color: #fff;
+    font-family: 'Bebas Neue', sans-serif; font-size: 18px;
+    letter-spacing: 2px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+  }
+  .btn-primary.green { background: linear-gradient(135deg, #4ade80, #22c55e); }
+
+  .btn-small {
+    padding: 8px 14px; border: none; border-radius: 8px; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600;
+  }
+  .btn-small.purple { background: rgba(99,102,241,0.2); color: #a5b4fc; }
+  .btn-small.red    { background: rgba(239,68,68,0.15); color: #f87171; }
+
+  .card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px; padding: 18px; margin-bottom: 12px;
+    transition: border-color 0.3s;
+  }
+  .card.done {
+    background: rgba(74,222,128,0.06);
+    border-color: rgba(74,222,128,0.28);
+  }
+  .card.custom-card {
+    border-color: rgba(168,85,247,0.25);
+    background: rgba(168,85,247,0.04);
+  }
+
+  .tag {
+    font-size: 10px; color: #a5b4fc;
+    background: rgba(99,102,241,0.14);
+    padding: 2px 8px; border-radius: 20px; display: inline-block;
+  }
+
+  .nudge-box {
+    background: rgba(251,191,36,0.1); border: 1px solid rgba(251,191,36,0.28);
+    border-radius: 8px; padding: 7px 11px; margin-bottom: 10px;
+    display: flex; align-items: center; gap: 6px;
+    font-size: 12px; color: #fbbf24; font-weight: 600;
+  }
+
+  .hint-box {
+    background: rgba(99,102,241,0.1); border: 1px solid rgba(99,102,241,0.2);
+    border-radius: 8px; padding: 7px 11px; margin-bottom: 12px;
+    font-size: 12px; color: #a5b4fc;
+    display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+  }
+
+  .set-grid {
+    display: grid; grid-template-columns: 28px 1fr 1fr;
+    gap: 8px; align-items: center; margin-bottom: 8px;
+  }
+  .set-num { color: #555; font-size: 12px; text-align: center; }
+  .col-label {
+    font-size: 10px; color: #444; text-align: center;
+    text-transform: uppercase; letter-spacing: 1px;
+  }
+
+  .progress-bar-wrap { height: 3px; background: rgba(255,255,255,0.07); border-radius: 2px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; background: linear-gradient(90deg,#6366f1,#a855f7); border-radius: 2px; transition: width 0.4s ease; }
+
+  .stat-card {
+    background: rgba(99,102,241,0.1); border: 1px solid rgba(99,102,241,0.2);
+    border-radius: 12px; padding: 14px;
+  }
+
+  .filter-tag {
+    padding: 4px 12px; border-radius: 20px; border: none;
+    font-size: 11px; cursor: pointer; font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    background: rgba(255,255,255,0.06); color: #888;
+  }
+  .filter-tag.active { background: #6366f1; color: #fff; }
+
+  .day-btn {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.09);
+    color: #555; font-family: 'Bebas Neue', sans-serif;
+    font-size: 15px; cursor: pointer;
+  }
+  .day-btn.active { background: #6366f1; border: none; color: #fff; }
+
+  .nav-btn {
+    padding: 13px; background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08); border-radius: 12px;
+    color: #999; font-family: 'Bebas Neue', sans-serif;
+    font-size: 15px; letter-spacing: 1px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+
+  #toast {
+    position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
+    background: #4ade80; color: #0d0d14; padding: 9px 20px;
+    border-radius: 20px; font-weight: 700; font-size: 13px;
+    z-index: 999; white-space: nowrap; display: none;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .mini-bars { display: flex; gap: 3px; align-items: flex-end; height: 36px; }
+  .mini-bar  { flex: 1; border-radius: 3px 3px 0 0; min-height: 3px; }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+    display: flex; align-items: flex-end; justify-content: center;
+    z-index: 1000; padding: 0;
+  }
+  .modal-box {
+    background: #1a1a2e; border-radius: 20px 20px 0 0;
+    padding: 24px 20px 40px; width: 100%; max-width: 480px;
+  }
+  .modal-title {
+    font-family: 'Bebas Neue', sans-serif; font-size: 22px;
+    color: #f0f0f0; letter-spacing: 1px; margin-bottom: 16px;
+  }
+
+  .screen { display: none; }
+  .screen.active { display: block; }
+  svg { display: inline-block; vertical-align: middle; }
+
+  .add-ex-btn {
+    width: 100%; padding: 12px;
+    background: rgba(168,85,247,0.1);
+    border: 1px dashed rgba(168,85,247,0.35);
+    border-radius: 12px; color: #c084fc;
+    font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600;
+    cursor: pointer; margin-top: 4px;
+  }
+</style>
+</head>
+<body>
+
+<div id="toast">✓ Session saved!</div>
+<div id="app">
+  <div id="screen-home"     class="screen active"></div>
+  <div id="screen-workout"  class="screen"></div>
+  <div id="screen-history"  class="screen"></div>
+  <div id="screen-progress" class="screen"></div>
+</div>
+<div id="modal-root"></div>
+
+<script>
+// ─── PROGRAMME ───────────────────────────────────────────────────────────────
+// incline_db and incline_bar are now both mapped to id "incline" so history
+// from both old keys merges under one PB tracker.
+
+const PROGRAM = [
+  { day:1, label:"Push + Quads", exercises:[
+    { id:"bench",      name:"Barbell Bench Press",               sets:4, reps:"8–10"        },
+    { id:"incline",    name:"Incline Press",                     sets:3, reps:"8–12"        },
+    { id:"ohp",        name:"Overhead Press",                    sets:3, reps:"8–10"        },
+    { id:"lateral",    name:"Lateral Raises",                    sets:3, reps:"12–15"       },
+    { id:"squat",      name:"Barbell Back Squat / Hack Squat",   sets:4, reps:"8–10"        },
+    { id:"leg_ext",    name:"Leg Extensions",                    sets:3, reps:"12–15"       },
+    { id:"tricep",     name:"Tricep Rope Pushdowns",             sets:3, reps:"12–15"       },
+  ]},
+  { day:2, label:"Pull + Glutes/Hamstrings", exercises:[
+    { id:"pullup",     name:"Pull-ups / Lat Pulldown",           sets:4, reps:"8–10"        },
+    { id:"row",        name:"Bent-over Row",                     sets:4, reps:"8–10"        },
+    { id:"cable_row",  name:"Seated Cable Row",                  sets:3, reps:"10–12"       },
+    { id:"rdl",        name:"Romanian Deadlift",                 sets:4, reps:"8–10"        },
+    { id:"hip_thrust", name:"Hip Thrusts",                       sets:4, reps:"10–12"       },
+    { id:"ham_curl",   name:"Hamstring Curl Machine",            sets:3, reps:"12–15"       },
+    { id:"bicep",      name:"Bicep Curls",                       sets:3, reps:"10–12"       },
+  ]},
+  { day:3, label:"Full Body + Core", exercises:[
+    { id:"deadlift",   name:"Deadlift",                          sets:4, reps:"6–8"         },
+    { id:"incline",    name:"Incline Press",                     sets:4, reps:"8–10"        },
+    { id:"pullup_alt", name:"Pull-ups / Lat Pulldown (alt grip)",sets:4, reps:"8–10"        },
+    { id:"lunge",      name:"Walking Lunges",                    sets:3, reps:"12 each leg" },
+    { id:"sohp",       name:"Standing Overhead Press",           sets:3, reps:"8–10"        },
+    { id:"face_pull",  name:"Face Pulls",                        sets:3, reps:"12–15"       },
+    { id:"core",       name:"Hanging Leg Raises / Woodchoppers", sets:3, reps:"—"           },
+  ]},
+];
+
+// ─── STORAGE ─────────────────────────────────────────────────────────────────
+
+const STORE_KEY = "liftlog_v1";
+
+const DEFAULT = {
+  sessions:      [],
+  currentDay:    0,
+  screen:        "home",
+  workoutInputs: {},
+  // customExercises: { [dayIndex]: [{id, name, sets, reps}] }
+  customExercises: { 0:[], 1:[], 2:[] },
+};
+
+// ─── SEED HISTORY (from screenshots, May 2026) ───────────────────────────────
+const SEED_SESSIONS = [
+  {
+    dayIndex: 0,
+    date: "2026-05-09T09:00:00.000Z",
+    exercises: {
+      bench:      { weight:20, sets:[{weight:"20",reps:"10"},{weight:"20",reps:"10"},{weight:"20",reps:"10"},{weight:"20",reps:"8"}] },
+      incline:    { weight:16, sets:[{weight:"16",reps:"10"},{weight:"16",reps:"10"},{weight:"16",reps:"10"}] },
+      ohp:        { weight:14, sets:[{weight:"14",reps:"10"},{weight:"14",reps:"10"},{weight:"14",reps:"10"}] },
+      lateral:    { weight:6,  sets:[{weight:"6", reps:"12"},{weight:"6", reps:"12"},{weight:"6", reps:"12"}] },
+      squat:      { weight:10, sets:[{weight:"10",reps:"10"},{weight:"10",reps:"10"},{weight:"10",reps:"10"},{weight:"10",reps:"10"}] },
+      leg_ext:    { weight:32, sets:[{weight:"32",reps:"12"},{weight:"32",reps:"12"},{weight:"32",reps:"12"}] },
+      tricep:     { weight:18, sets:[{weight:"18",reps:"15"},{weight:"18",reps:"15"},{weight:"18",reps:"15"}] },
+    }
+  },
+  {
+    dayIndex: 1,
+    date: "2026-05-10T09:00:00.000Z",
+    exercises: {
+      pullup:     { weight:39, sets:[{weight:"25",reps:"10"},{weight:"32",reps:"10"},{weight:"39",reps:"10"},{weight:"39",reps:"10"}] },
+      row:        { weight:30, sets:[{weight:"20",reps:"10"},{weight:"20",reps:"10"},{weight:"25",reps:"10"},{weight:"30",reps:"10"}] },
+      cable_row:  { weight:23, sets:[{weight:"23",reps:"12"},{weight:"23",reps:"12"},{weight:"23",reps:"12"}] },
+      rdl:        { weight:16, sets:[{weight:"14",reps:"10"},{weight:"16",reps:"10"},{weight:"16",reps:"10"},{weight:"16",reps:"10"}] },
+      hip_thrust: { weight:0,  sets:[{weight:"0", reps:"10"},{weight:"0", reps:"10"},{weight:"0", reps:"10"},{weight:"0", reps:"10"}] },
+      ham_curl:   { weight:27, sets:[{weight:"23",reps:"10"},{weight:"27",reps:"12"},{weight:"27",reps:"12"}] },
+      bicep:      { weight:12, sets:[{weight:"12",reps:"10"},{weight:"12",reps:"10"},{weight:"12",reps:"10"}] },
+    }
+  },
+  {
+    dayIndex: 2,
+    date: "2026-05-16T09:00:00.000Z",
+    exercises: {
+      deadlift:   { weight:20, sets:[{weight:"10",reps:"8"},{weight:"20",reps:"8"},{weight:"20",reps:"8"},{weight:"20",reps:"8"}] },
+      incline:    { weight:18, sets:[{weight:"18",reps:"8"},{weight:"18",reps:"8"},{weight:"18",reps:"8"},{weight:"18",reps:"8"}] },
+      pullup_alt: { weight:32, sets:[{weight:"27",reps:"10"},{weight:"27",reps:"10"},{weight:"32",reps:"10"},{weight:"32",reps:"10"}] },
+      lunge:      { weight:10, sets:[{weight:"10",reps:""}] },
+      sohp:       { weight:25, sets:[{weight:"20",reps:"10"},{weight:"25",reps:"10"},{weight:"25",reps:"10"}] },
+      face_pull:  { weight:23, sets:[{weight:"23",reps:"12"},{weight:"23",reps:"12"},{weight:"23",reps:"12"}] },
+      core:       { weight:0,  sets:[{weight:"0", reps:"15"},{weight:"0", reps:"15"},{weight:"0", reps:"15"}] },
+    }
+  },
+  {
+    dayIndex: 0,
+    date: "2026-05-17T09:00:00.000Z",
+    exercises: {
+      bench:      { weight:22, sets:[{weight:"20",reps:"10"},{weight:"20",reps:"10"},{weight:"22",reps:"10"},{weight:"22",reps:"8"}] },
+      incline:    { weight:18, sets:[{weight:"18",reps:"10"},{weight:"18",reps:"10"},{weight:"18",reps:"10"}] },
+      ohp:        { weight:14, sets:[{weight:"14",reps:"10"},{weight:"14",reps:"10"},{weight:"14",reps:"10"}] },
+      lateral:    { weight:6,  sets:[{weight:"6", reps:"10"},{weight:"6", reps:"10"},{weight:"6", reps:"10"}] },
+      squat:      { weight:10, sets:[{weight:"10",reps:"10"},{weight:"10",reps:"10"},{weight:"10",reps:"10"},{weight:"10",reps:"10"}] },
+      leg_ext:    { weight:39, sets:[{weight:"32",reps:"12"},{weight:"32",reps:"12"},{weight:"39",reps:"12"}] },
+      tricep:     { weight:12.5, sets:[{weight:"10.2",reps:"15"},{weight:"12.5",reps:"15"},{weight:"12.5",reps:"15"}] },
+    }
+  },
+  {
+    dayIndex: 1,
+    date: "2026-05-23T09:00:00.000Z",
+    exercises: {
+      pullup:     { weight:41, sets:[{weight:"36",reps:"8"},{weight:"36",reps:"8"},{weight:"41",reps:"8"},{weight:"41",reps:"8"}] },
+      row:        { weight:35, sets:[{weight:"30",reps:"10"},{weight:"30",reps:"10"},{weight:"35",reps:"8"},{weight:"35",reps:"8"}] },
+      cable_row:  { weight:27, sets:[{weight:"23",reps:"10"},{weight:"27",reps:"10"},{weight:"27",reps:"1"}] },
+      rdl:        { weight:20, sets:[{weight:"16",reps:"10"},{weight:"18",reps:"10"},{weight:"18",reps:"10"},{weight:"20",reps:"10"}] },
+      hip_thrust: { weight:0,  sets:[{weight:"0", reps:"10"},{weight:"0", reps:"10"},{weight:"0", reps:"10"},{weight:"0", reps:"10"}] },
+      ham_curl:   { weight:32, sets:[{weight:"32",reps:"12"},{weight:"32",reps:"12"},{weight:"32",reps:"12"}] },
+      bicep:      { weight:12, sets:[{weight:"12",reps:"12"},{weight:"12",reps:"10"},{weight:"12",reps:"12"}] },
+    }
+  },
+];
+
+function load() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (!raw) {
+      // No existing data — seed with historical sessions
+      const seeded = { ...DEFAULT, sessions: SEED_SESSIONS, currentDay: 2 };
+      localStorage.setItem(STORE_KEY, JSON.stringify(seeded));
+      return seeded;
+    }
+    const parsed = JSON.parse(raw);
+    // Ensure customExercises key exists for older saves
+    if (!parsed.customExercises) parsed.customExercises = { 0:[], 1:[], 2:[] };
+    [0,1,2].forEach(i => { if (!parsed.customExercises[i]) parsed.customExercises[i] = []; });
+    // If sessions are empty but seed hasn't been applied, apply it
+    if (!parsed.sessions || parsed.sessions.length === 0) {
+      parsed.sessions = SEED_SESSIONS;
+      parsed.currentDay = 2;
+      localStorage.setItem(STORE_KEY, JSON.stringify(parsed));
+    }
+    return { ...DEFAULT, ...parsed };
+  } catch { return { ...DEFAULT }; }
+}
+
+function save() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(STATE)); } catch(e) {}
+}
+
+let STATE = load();
+
+// ─── HELPERS ─────────────────────────────────────────────────────────────────
+
+// Returns all exercises for current day (programme + custom)
+function getDayExercises(dayIndex) {
+  const base   = PROGRAM[dayIndex].exercises;
+  const custom = (STATE.customExercises[dayIndex] || []);
+  return [...base, ...custom];
+}
+
+// History across all sessions for a given exercise id.
+// Also checks legacy ids: incline_db and incline_bar both feed into "incline".
+const LEGACY_ALIASES = { incline: ['incline_db','incline_bar'] };
+
+function getHistory(exId) {
+  const aliases = LEGACY_ALIASES[exId] || [];
+  return STATE.sessions
+    .filter(s => s.exercises?.[exId] || aliases.some(a => s.exercises?.[a]))
+    .map(s => {
+      const data = s.exercises[exId] || aliases.map(a => s.exercises[a]).find(Boolean);
+      return { date: s.date, ...data };
+    })
+    .sort((a,b) => new Date(b.date) - new Date(a.date));
+}
+
+function getLastEntry(exId) { return getHistory(exId)[0] || null; }
+
+function getMaxWeight(exId) {
+  const ws = getHistory(exId).map(h => parseFloat(h.weight)).filter(Boolean);
+  return ws.length ? Math.max(...ws) : null;
+}
+
+// Returns { weight, reps } of the best set in the most recent session
+function getLastBestSet(exId) {
+  const last = getLastEntry(exId);
+  if (!last || !last.sets) return null;
+  const filled = last.sets.filter(s => s.weight);
+  if (!filled.length) return null;
+  // best = highest weight, ties broken by most reps
+  return filled.reduce((best, s) => {
+    const w = parseFloat(s.weight)||0, r = parseFloat(s.reps)||0;
+    const bw = parseFloat(best.weight)||0, br = parseFloat(best.reps)||0;
+    return (w > bw || (w === bw && r > br)) ? s : best;
+  });
+}
+
+// Returns the set with highest weight ever (for PB display with reps)
+function getPBSet(exId) {
+  const hist = getHistory(exId);
+  let pb = null;
+  hist.forEach(h => {
+    (h.sets||[]).forEach(s => {
+      const w = parseFloat(s.weight)||0;
+      if (!pb || w > parseFloat(pb.weight||0)) pb = s;
+    });
+  });
+  // fallback: if old data had no sets array, use weight field
+  if (!pb && hist.length) pb = { weight: hist[0].weight, reps: '?' };
+  return pb;
+}
+
+function shouldNudge(exId) {
+  const hist = getHistory(exId);
+  if (hist.length < 3) return false;
+  const ws = hist.slice(0,3).map(h => parseFloat(h.weight)).filter(Boolean);
+  return ws.length === 3 && ws[0] === ws[1] && ws[1] === ws[2];
+}
+
+function fmtDate(iso) {
+  return new Date(iso).toLocaleDateString("en-GB", { day:"numeric", month:"short", year:"numeric" });
+}
+
+function chevronSVG(left) {
+  return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ${left?'style="transform:rotate(180deg)"':''}><polyline points="9 18 15 12 9 6"/></svg>`;
+}
+function checkSVG()  { return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`; }
+function fireSVG()   { return `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c0 0-5 5-5 10a5 5 0 0010 0c0-5-5-10-5-10z"/><path d="M12 12c0 0-2 2-2 4a2 2 0 004 0c0-2-2-4-2-4z"/></svg>`; }
+function plusSVG()   { return `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`; }
+function trashSVG()  { return `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>`; }
+
+// ─── NAVIGATE ────────────────────────────────────────────────────────────────
+
+function navigate(screen) {
+  STATE.screen = screen;
+  save();
+  document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+  document.getElementById('screen-' + screen).classList.add('active');
+  if (screen === 'home')     renderHome();
+  if (screen === 'workout')  renderWorkout();
+  if (screen === 'history')  renderHistory();
+  if (screen === 'progress') renderProgress();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg || '✓ Session saved!';
+  t.style.display = 'block';
+  setTimeout(() => { t.style.display = 'none'; }, 2800);
+}
+
+// ─── HOME ────────────────────────────────────────────────────────────────────
+
+function renderHome() {
+  const { sessions, currentDay } = STATE;
+  const day = PROGRAM[currentDay];
+
+  const weekStart = new Date();
+  weekStart.setHours(0,0,0,0);
+  weekStart.setDate(weekStart.getDate() - weekStart.getDay());
+  const weekCount = sessions.filter(s => new Date(s.date) >= weekStart).length;
+
+  const dayBtns = PROGRAM.map((d,i) =>
+    `<button class="day-btn ${i===currentDay?'active':''}" onclick="switchDay(${i})">${i+1}</button>`
+  ).join('');
+
+  const allEx = getDayExercises(currentDay);
+  const exTags = allEx.map(ex =>
+    `<span class="tag">${ex.name.split(' ').slice(0,2).join(' ')}</span>`
+  ).join('');
+
+  document.getElementById('screen-home').innerHTML = `
+    <div style="margin-bottom:26px">
+      <div class="bebas" style="font-size:10px;color:#6366f1;text-transform:uppercase;letter-spacing:3px;margin-bottom:6px">Lift Log</div>
+      <h1 class="bebas" style="font-size:42px;color:#f0f0f0;line-height:1">
+        Ready to<br>
+        <span style="background:linear-gradient(135deg,#6366f1,#a855f7);-webkit-background-clip:text;-webkit-text-fill-color:transparent">get after it?</span>
+      </h1>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px">
+      <div class="stat-card">
+        <div class="bebas" style="font-size:34px;color:#a5b4fc;line-height:1">${sessions.length}</div>
+        <div style="font-size:10px;color:#555;text-transform:uppercase;letter-spacing:1px;margin-top:2px">Total Sessions</div>
+      </div>
+      <div class="stat-card">
+        <div class="bebas" style="font-size:34px;color:#a5b4fc;line-height:1">${weekCount}</div>
+        <div style="font-size:10px;color:#555;text-transform:uppercase;letter-spacing:1px;margin-top:2px">This Week</div>
+      </div>
+    </div>
+
+    <div style="background:linear-gradient(135deg,rgba(99,102,241,0.14),rgba(168,85,247,0.09));border:1px solid rgba(99,102,241,0.28);border-radius:16px;padding:18px;margin-bottom:14px">
+      <div class="bebas" style="font-size:10px;color:#6366f1;text-transform:uppercase;letter-spacing:2px;margin-bottom:3px">Up Next</div>
+      <div class="bebas" style="font-size:26px;color:#f0f0f0;margin-bottom:3px">Day ${day.day} — ${day.label}</div>
+      <div style="font-size:11px;color:#777;margin-bottom:14px">${allEx.length} exercises</div>
+      <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:14px">${exTags}</div>
+      <button class="btn-primary" onclick="startWorkout()">Start Workout ${chevronSVG()}</button>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px">
+      <button class="nav-btn" onclick="navigate('history')">📋 History</button>
+      <button class="nav-btn" onclick="navigate('progress')">📈 Progress</button>
+    </div>
+
+    <div style="text-align:center">
+      <p style="font-size:10px;color:#3a3a4a;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">Switch day</p>
+      <div style="display:flex;justify-content:center;gap:8px">${dayBtns}</div>
+    </div>
+  `;
+}
+
+function switchDay(i) {
+  STATE.currentDay = i;
+  save();
+  renderHome();
+}
+
+// ─── WORKOUT ─────────────────────────────────────────────────────────────────
+
+function renderWorkout() {
+  const dayIndex = STATE.currentDay;
+  const day      = PROGRAM[dayIndex];
+  const allEx    = getDayExercises(dayIndex);
+  const inputs   = STATE.workoutInputs;
+
+  let completedCount = 0;
+  allEx.forEach(ex => {
+    const sets = inputs[ex.id] || [];
+    if (sets.filter(s => s.weight && s.reps).length >= ex.sets) completedCount++;
+  });
+
+  const pct     = allEx.length ? Math.round((completedCount / allEx.length) * 100) : 0;
+  const allDone = completedCount === allEx.length;
+
+  const exercisesHTML = allEx.map(ex => renderExerciseCard(ex)).join('');
+
+  document.getElementById('screen-workout').innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+      <button class="btn-ghost" onclick="navigate('home')">${chevronSVG(true)} Back</button>
+      <span id="workout-counter" style="font-size:11px;color:#555">${completedCount}/${allEx.length} done</span>
+    </div>
+
+    <div style="margin-bottom:18px">
+      <div class="bebas" style="font-size:10px;color:#6366f1;text-transform:uppercase;letter-spacing:2.5px;margin-bottom:3px">Day ${day.day}</div>
+      <h1 class="bebas" style="font-size:30px;color:#f0f0f0;margin-bottom:10px">${day.label}</h1>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" id="workout-progress" style="width:${pct}%"></div></div>
+    </div>
+
+    <div id="exercises">${exercisesHTML}</div>
+
+    <button class="add-ex-btn" onclick="showAddExerciseModal()">
+      ${plusSVG()} Add Exercise
+    </button>
+
+    <button class="btn-primary ${allDone?'green':''}" id="save-btn" onclick="finishWorkout()" style="margin-top:12px;margin-bottom:40px">
+      ${checkSVG()} Save Session
+    </button>
+  `;
+}
+
+function renderExerciseCard(ex) {
+  const inputs    = STATE.workoutInputs;
+  const sets      = inputs[ex.id] || [];
+  const filled    = sets.filter(s => s.weight && s.reps).length;
+  const complete  = filled >= ex.sets;
+  const isCustom  = !PROGRAM[STATE.currentDay].exercises.find(e => e.id === ex.id);
+
+  const lastBest  = getLastBestSet(ex.id);
+  const pbSet     = getPBSet(ex.id);
+  const nudge     = shouldNudge(ex.id);
+
+  // Is the last best the same as PB?
+  const lastIsAlsoPB = lastBest && pbSet &&
+    parseFloat(lastBest.weight) >= parseFloat(pbSet.weight);
+
+  let nudgeHTML = nudge
+    ? `<div class="nudge-box">${fireSVG()} 3 sessions same weight — time to go heavier! 💪</div>`
+    : '';
+
+  let hintHTML = '';
+  if (lastBest) {
+    const lastLine = `<span><span style="opacity:.6">Last: </span><strong>${lastBest.weight}kg × ${lastBest.reps} reps</strong></span>`;
+    let pbLine = '';
+    if (pbSet && !lastIsAlsoPB) {
+      pbLine = `<span style="color:#fbbf24">| 🏆 PB: ${pbSet.weight}kg × ${pbSet.reps} reps</span>`;
+    } else if (lastIsAlsoPB) {
+      pbLine = `<span style="color:#fbbf24">🏆 That's your PB!</span>`;
+    }
+    hintHTML = `<div class="hint-box">${lastLine}${pbLine}</div>`;
+  }
+
+  let setRows = `
+    <div class="set-grid" style="margin-bottom:8px">
+      <span></span>
+      <span class="col-label">Weight (kg)</span>
+      <span class="col-label">Reps</span>
+    </div>`;
+
+  for (let i = 0; i < ex.sets; i++) {
+    const w = sets[i]?.weight || '';
+    const r = sets[i]?.reps   || '';
+    setRows += `
+      <div class="set-grid">
+        <span class="set-num">${i+1}</span>
+        <input class="input-field" type="number" inputmode="decimal" placeholder="kg"
+          value="${w}" onchange="updateSet('${ex.id}',${i},'weight',this.value)" />
+        <input class="input-field" type="number" inputmode="numeric" placeholder="reps"
+          value="${r}" onchange="updateSet('${ex.id}',${i},'reps',this.value)" />
+      </div>`;
+  }
+
+  const doneTag = complete
+    ? `<span style="background:rgba(74,222,128,0.18);color:#4ade80;border-radius:20px;padding:1px 8px;font-size:10px;font-weight:700">DONE</span>`
+    : '';
+
+  const customBadge = isCustom
+    ? `<span style="background:rgba(168,85,247,0.18);color:#c084fc;border-radius:20px;padding:1px 8px;font-size:10px;font-weight:700">CUSTOM</span>`
+    : '';
+
+  const deleteBtn = isCustom
+    ? `<button onclick="removeCustomExercise('${ex.id}')" class="btn-small red" style="padding:4px 8px;font-size:11px">${trashSVG()}</button>`
+    : '';
+
+  return `
+    <div class="card ${complete?'done':''} ${isCustom?'custom-card':''}" id="card-${ex.id}">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:3px;flex-wrap:wrap">
+        <span class="bebas" style="font-size:17px;color:${complete?'#4ade80':'#f0f0f0'};flex:1">${ex.name}</span>
+        ${customBadge}${doneTag}${deleteBtn}
+      </div>
+      <span style="font-size:11px;color:#555;font-family:monospace;display:block;margin-bottom:12px">${ex.sets} sets × ${ex.reps}</span>
+      ${nudgeHTML}
+      ${hintHTML}
+      ${setRows}
+    </div>`;
+}
+
+function updateSet(exId, i, field, value) {
+  // Find the exercise (programme or custom)
+  const allEx = getDayExercises(STATE.currentDay);
+  const ex    = allEx.find(e => e.id === exId);
+  if (!ex) return;
+
+  if (!STATE.workoutInputs[exId]) {
+    STATE.workoutInputs[exId] = Array.from({length: ex.sets}, () => ({weight:'', reps:''}));
+  }
+  STATE.workoutInputs[exId][i] = { ...STATE.workoutInputs[exId][i], [field]: value };
+  save();
+
+  // Partial re-render: just card + progress
+  const cardEl = document.getElementById('card-' + exId);
+  if (cardEl) cardEl.outerHTML = renderExerciseCard(ex);
+
+  refreshWorkoutProgress();
+}
+
+function refreshWorkoutProgress() {
+  const allEx  = getDayExercises(STATE.currentDay);
+  const inputs = STATE.workoutInputs;
+  let count = 0;
+  allEx.forEach(ex => {
+    if ((inputs[ex.id]||[]).filter(s => s.weight && s.reps).length >= ex.sets) count++;
+  });
+  const pct = allEx.length ? Math.round((count/allEx.length)*100) : 0;
+  const fill = document.getElementById('workout-progress');
+  const ctr  = document.getElementById('workout-counter');
+  const btn  = document.getElementById('save-btn');
+  if (fill) fill.style.width = pct + '%';
+  if (ctr)  ctr.textContent = `${count}/${allEx.length} done`;
+  if (btn)  { count === allEx.length ? btn.classList.add('green') : btn.classList.remove('green'); }
+}
+
+function startWorkout() {
+  STATE.workoutInputs = {};
+  save();
+  navigate('workout');
+}
+
+function finishWorkout() {
+  const dayIndex = STATE.currentDay;
+  const allEx    = getDayExercises(dayIndex);
+  const exerciseData = {};
+
+  allEx.forEach(ex => {
+    const sets = (STATE.workoutInputs[ex.id] || []).filter(s => s.weight || s.reps);
+    if (sets.length) {
+      const maxW = Math.max(...sets.map(s => parseFloat(s.weight) || 0));
+      exerciseData[ex.id] = { weight: maxW, sets };
+    }
+  });
+
+  STATE.sessions.push({ dayIndex, date: new Date().toISOString(), exercises: exerciseData });
+  STATE.currentDay    = (dayIndex + 1) % 3;
+  STATE.workoutInputs = {};
+  STATE.screen        = 'home';
+  save();
+  navigate('home');
+  showToast('✓ Session saved!');
+}
+
+// ─── CUSTOM EXERCISES ────────────────────────────────────────────────────────
+
+function showAddExerciseModal() {
+  document.getElementById('modal-root').innerHTML = `
+    <div class="modal-overlay" onclick="closeModal(event)">
+      <div class="modal-box">
+        <div class="modal-title">Add Exercise</div>
+
+        <div style="margin-bottom:12px">
+          <label style="font-size:11px;color:#666;text-transform:uppercase;letter-spacing:1px;display:block;margin-bottom:6px">Exercise Name</label>
+          <input class="input-text" id="new-ex-name" type="text" placeholder="e.g. Cable Fly" />
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:20px">
+          <div>
+            <label style="font-size:11px;color:#666;text-transform:uppercase;letter-spacing:1px;display:block;margin-bottom:6px">Sets</label>
+            <input class="input-field" id="new-ex-sets" type="number" inputmode="numeric" placeholder="3" value="3" />
+          </div>
+          <div>
+            <label style="font-size:11px;color:#666;text-transform:uppercase;letter-spacing:1px;display:block;margin-bottom:6px">Reps</label>
+            <input class="input-text" id="new-ex-reps" type="text" placeholder="10–12" style="text-align:center" />
+          </div>
+          <div>
+            <label style="font-size:11px;color:#666;text-transform:uppercase;letter-spacing:1px;display:block;margin-bottom:6px">Day</label>
+            <select id="new-ex-day" style="width:100%;padding:9px 8px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.11);border-radius:8px;color:#f0f0f0;font-size:14px;outline:none;font-family:'DM Sans',sans-serif">
+              <option value="0" ${STATE.currentDay===0?'selected':''}>Day 1</option>
+              <option value="1" ${STATE.currentDay===1?'selected':''}>Day 2</option>
+              <option value="2" ${STATE.currentDay===2?'selected':''}>Day 3</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="btn-primary" onclick="saveNewExercise()" style="margin-bottom:10px">
+          ${plusSVG()} Add to Workout
+        </button>
+        <button class="btn-ghost" onclick="closeModalDirect()" style="width:100%;justify-content:center;color:#555">
+          Cancel
+        </button>
+      </div>
+    </div>`;
+}
+
+function closeModal(e) {
+  if (e.target.classList.contains('modal-overlay')) closeModalDirect();
+}
+function closeModalDirect() {
+  document.getElementById('modal-root').innerHTML = '';
+}
+
+function saveNewExercise() {
+  const name = document.getElementById('new-ex-name').value.trim();
+  const sets = parseInt(document.getElementById('new-ex-sets').value) || 3;
+  const reps = document.getElementById('new-ex-reps').value.trim() || '10–12';
+  const dayIndex = parseInt(document.getElementById('new-ex-day').value);
+
+  if (!name) {
+    document.getElementById('new-ex-name').style.borderColor = '#f87171';
+    return;
+  }
+
+  // Generate a unique id from name + timestamp
+  const id = 'custom_' + name.toLowerCase().replace(/\s+/g,'_') + '_' + Date.now();
+
+  STATE.customExercises[dayIndex].push({ id, name, sets, reps });
+  save();
+  closeModalDirect();
+
+  // If we added to the current day, refresh the workout screen
+  if (dayIndex === STATE.currentDay) {
+    renderWorkout();
+    // Scroll to bottom so new card is visible
+    setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 100);
+  }
+
+  showToast(`✓ "${name}" added to Day ${dayIndex+1}`);
+}
+
+function removeCustomExercise(exId) {
+  const dayIndex = STATE.currentDay;
+  STATE.customExercises[dayIndex] = STATE.customExercises[dayIndex].filter(e => e.id !== exId);
+  delete STATE.workoutInputs[exId];
+  save();
+  renderWorkout();
+}
+
+// ─── HISTORY ─────────────────────────────────────────────────────────────────
+
+let historyFilter = null;
+
+function renderHistory() {
+  const filtered = STATE.sessions
+    .filter(s => historyFilter === null || s.dayIndex === historyFilter)
+    .sort((a,b) => new Date(b.date) - new Date(a.date));
+
+  const filterBtns = [null,0,1,2].map(d =>
+    `<button class="filter-tag ${historyFilter===d?'active':''}" onclick="setHistoryFilter(${d})">${d===null?'All':'Day '+(d+1)}</button>`
+  ).join('');
+
+  // Build a lookup of all known exercises (programme + custom)
+  function findExName(dayIndex, exId) {
+    const prog = PROGRAM[dayIndex]?.exercises.find(e => e.id === exId);
+    if (prog) return prog.name;
+    const cust = (STATE.customExercises[dayIndex]||[]).find(e => e.id === exId);
+    if (cust) return cust.name;
+    // Legacy ids
+    if (exId === 'incline_db') return 'Incline Dumbbell Press';
+    if (exId === 'incline_bar') return 'Incline Bench Press';
+    return exId;
+  }
+
+  let sessionsHTML = filtered.length === 0
+    ? `<p style="color:#555;text-align:center;margin-top:60px">No sessions yet.</p>`
+    : filtered.map(s => {
+        let exRows = Object.entries(s.exercises||{}).map(([exId, exData]) => {
+          const name   = findExName(s.dayIndex, exId);
+          const filled = (exData.sets||[]).filter(s => s.weight);
+          if (!filled.length) return '';
+          const setsStr = filled.map((s,i) =>
+            `${s.weight}kg×${s.reps}${i<filled.length-1?' / ':''}`
+          ).join('');
+          return `<div style="margin-bottom:4px">
+            <span style="font-size:11px;color:#666">${name}: </span>
+            <span style="font-size:11px;color:#bbb">${setsStr}</span>
+          </div>`;
+        }).join('');
+        return `
+          <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:12px;padding:14px;margin-bottom:10px">
+            <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+              <span class="bebas" style="font-size:14px;color:#a5b4fc">Day ${s.dayIndex+1} — ${PROGRAM[s.dayIndex].label}</span>
+              <span style="font-size:11px;color:#555">${fmtDate(s.date)}</span>
+            </div>
+            ${exRows || '<span style="font-size:11px;color:#444">No data recorded</span>'}
+          </div>`;
+      }).join('');
+
+  document.getElementById('screen-history').innerHTML = `
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:22px">
+      <button class="btn-ghost" onclick="navigate('home')">${chevronSVG(true)} Back</button>
+      <h2 class="bebas" style="font-size:26px;color:#f0f0f0">History</h2>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap">${filterBtns}</div>
+    ${sessionsHTML}
+  `;
+}
+
+function setHistoryFilter(val) {
+  historyFilter = val;
+  renderHistory();
+}
+
+// ─── PROGRESS ────────────────────────────────────────────────────────────────
+
+function renderProgress() {
+  // All known exercises: programme + any ever added as custom
+  const allEx = PROGRAM.flatMap(d => d.exercises);
+  // Deduplicate by id (incline appears in day1 and day3)
+  const seen = new Set();
+  const dedupedEx = allEx.filter(ex => { if (seen.has(ex.id)) return false; seen.add(ex.id); return true; });
+
+  // Also include custom exercises
+  [0,1,2].forEach(di => {
+    (STATE.customExercises[di]||[]).forEach(ex => {
+      if (!seen.has(ex.id)) { seen.add(ex.id); dedupedEx.push(ex); }
+    });
+  });
+
+  const hasAny = dedupedEx.some(ex => getHistory(ex.id).length > 0);
+
+  let html = '';
+  if (!hasAny) {
+    html = `<p style="color:#555;text-align:center;margin-top:60px">Complete sessions to see progress.</p>`;
+  } else {
+    dedupedEx.forEach(ex => {
+      const hist = getHistory(ex.id);
+      if (!hist.length) return;
+      const ws    = hist.map(h => parseFloat(h.weight)).filter(Boolean);
+      const pb    = Math.max(...ws);
+      const pbSet = getPBSet(ex.id);
+      const nudge = shouldNudge(ex.id);
+
+      const bars = hist.slice(0,12).reverse().map(h => {
+        const w   = parseFloat(h.weight) || 0;
+        const pct = pb > 0 ? (w/pb)*100 : 0;
+        const op  = 0.25 + (pct/100)*0.65;
+        return `<div class="mini-bar" title="${h.weight}kg · ${fmtDate(h.date)}" style="background:rgba(99,102,241,${op});height:${Math.max(pct,6)}%"></div>`;
+      }).join('');
+
+      const nudgeTag = nudge
+        ? `<span style="font-size:10px;color:#fbbf24;background:rgba(251,191,36,0.12);padding:2px 7px;border-radius:20px;font-weight:600">↑ Increase!</span>`
+        : '';
+      const pbLabel = pbSet
+        ? `${pb}kg × ${pbSet.reps} reps`
+        : `${pb}kg`;
+
+      html += `
+        <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:12px;padding:14px;margin-bottom:10px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+            <span style="font-size:13px;color:#e0e0e0;font-weight:500;flex:1;margin-right:8px">${ex.name}</span>
+            <div style="display:flex;gap:6px;align-items:center;flex-shrink:0">
+              ${nudgeTag}
+              <span style="font-size:12px;color:#a5b4fc;font-weight:700">🏆 ${pbLabel}</span>
+            </div>
+          </div>
+          <div class="mini-bars">${bars}</div>
+        </div>`;
+    });
+  }
+
+  document.getElementById('screen-progress').innerHTML = `
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:22px">
+      <button class="btn-ghost" onclick="navigate('home')">${chevronSVG(true)} Back</button>
+      <h2 class="bebas" style="font-size:26px;color:#f0f0f0">Progress</h2>
+    </div>
+    ${html}
+  `;
+}
+
+// ─── BOOT ────────────────────────────────────────────────────────────────────
+
+navigate(STATE.screen || 'home');
+</script>
+</body>
+</html>
